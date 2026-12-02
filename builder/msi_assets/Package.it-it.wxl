@@ -1,0 +1,33 @@
+<WixLocalization Culture="it-it" Codepage="1252" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="SummaryCodepage" Value="1252" />
+  <String Id="ProductLanguage" Value="1040" />
+  <String Id="DowngradeError" Value="È già installata una versione più recente di [ProductName]." />
+  <String Id="AR_Comment" Value="Assistenza remota [ProductName]" />
+  <String Id="F_App" Value="[ProductName]" />
+  <String Id="F_App_Desc" Value="Programma di assistenza remota." />
+  <String Id="SC_Uninstall" Value="Disinstalla [ProductName]" />
+  <String Id="SC_Uninstall_Desc" Value="Rimuove [ProductName] dal computer." />
+  <String Id="F_Client" Value="Client" />
+  <String Id="F_Client_Desc" Value="Interfaccia di assistenza remota." />
+  <String Id="F_Client_Plugins" Value="Componenti aggiuntivi" />
+  <String Id="F_Client_Plugins_Desc" Value="Componenti aggiuntivi del client." />
+  <String Id="F_LAVFilters" Value="Filtri multimediali" />
+  <String Id="F_LAVFilters_Desc" Value="Filtri per audio e video." />
+  <String Id="SC_Client" Value="[ProductName]" />
+  <String Id="SC_Client_Desc" Value="Avvia [ProductName]." />
+  <String Id="SC_Client_Tray" Value="[ProductName] nell’area di notifica" />
+  <String Id="SC_Client_Tray_Desc" Value="Avvia [ProductName] nell’area di notifica." />
+  <String Id="F_Server" Value="Servizio" />
+  <String Id="F_Server_Desc" Value="Servizio di assistenza remota [ProductName]." />
+  <String Id="F_Server_Plugins" Value="Componenti del servizio" />
+  <String Id="F_Server_Plugins_Desc" Value="Componenti aggiuntivi del servizio." />
+  <String Id="Service_DisplayName" Value="Servizio [ProductName]" />
+  <String Id="Service_Description" Value="Consente l’assistenza remota con [ProductName]." />
+  <String Id="LC_OS" Value="[ProductName] richiede almeno Windows 7 / Windows Server 2008 R2." />
+  <String Id="LC_ADMIN" Value="Per installare [ProductName] sono necessari i privilegi di amministratore." />
+  <String Id="AnotherAppDialogTitle" Value="Installazione precedente rilevata" />
+  <String Id="AnotherAppDialogDescription" Value="Il programma è stato installato con il metodo integrato nel client. Rimuovere quella installazione prima di usare il pacchetto MSI." />
+  <String Id="MyInstallDirDlgDesktopShortcuts" Value="Crea un’icona sul desktop" />
+  <String Id="MyInstallDirDlgStartMenuShortcuts" Value="Crea i collegamenti nel menu Start" />
+  <String Id="MyInstallDirDlgPrinter" Value="Installa la stampante remota" />
+</WixLocalization>

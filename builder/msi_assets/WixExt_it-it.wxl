@@ -1,0 +1,12 @@
+<WixLocalization Culture="it-it" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="msierrFirewallCannotConnect" Overridable="yes" Value="Impossibile accedere a Windows Firewall. ([2] [3] [4] [5])" />
+  <String Id="WixSchedFirewallExceptionsInstall" Overridable="yes" Value="Configurazione di Windows Firewall" />
+  <String Id="WixSchedFirewallExceptionsUninstall" Overridable="yes" Value="Configurazione di Windows Firewall" />
+  <String Id="WixRollbackFirewallExceptionsInstall" Overridable="yes" Value="Ripristino della configurazione di Windows Firewall" />
+  <String Id="WixExecFirewallExceptionsInstall" Overridable="yes" Value="Installazione delle regole di Windows Firewall" />
+  <String Id="WixRollbackFirewallExceptionsUninstall" Overridable="yes" Value="Ripristino della configurazione di Windows Firewall" />
+  <String Id="WixExecFirewallExceptionsUninstall" Overridable="yes" Value="Rimozione delle regole di Windows Firewall" />
+  <String Id="msierrSecureObjectsFailedCreateSD" Overridable="yes" Value="Impossibile creare le autorizzazioni per [3]\[4]. Errore: [2]" />
+  <String Id="msierrSecureObjectsFailedSet" Overridable="yes" Value="Impossibile applicare le autorizzazioni a [3]. Errore: [2]" />
+  <String Id="msierrSecureObjectsUnknownType" Overridable="yes" Value="Tipo di oggetto sconosciuto [3]. Errore: [2]" />
+</WixLocalization>

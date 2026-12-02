@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DVForge Local Builder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ── left rail: this machine ── -->
+  <aside class="rig">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <div class="brand-name">DVForge</div>
+        <div class="brand-sub">Local Builder</div>
+      </div>
+    </div>
+
+    <section class="rig-card" id="machine">
+      <h2 class="rig-title">This machine</h2>
+      <div class="spec" id="spec"><div class="spec-loading">reading hardware…</div></div>
+    </section>
+
+    <section class="rig-card">
+      <h2 class="rig-title">Toolchain
+        <span class="rig-title-actions">
+          <button class="mini" id="install-missing" title="Download missing toolchains into a local folder" hidden>install missing</button>
+          <button class="mini" id="recheck" title="Re-scan toolchains">re-scan</button>
+        </span>
+      </h2>
+      <ul class="prereqs" id="prereqs"><li class="muted">checking…</li></ul>
+      <div class="local-foot" id="local-foot" hidden></div>
+      <div class="install-log" id="install-log" hidden>
+        <div class="install-log-head">
+          <span id="install-log-title">installing…</span>
+          <button class="mini" id="install-cancel">cancel</button>
+        </div>
+        <pre id="install-console"></pre>
+      </div>
+    </section>
+
+    <footer class="rig-foot">
+      <div class="update-row">
+        <button class="mini" id="check-updates" title="Fetch origin and show whether DVForge has a newer commit">Check for updates</button>
+        <button class="mini" id="install-update" hidden title="Pull the newer DVForge commit">Install update</button>
+      </div>
+      <div class="update-status" id="update-status">Not checked yet</div>
+      <div class="update-log" id="update-log" hidden>
+        <pre id="update-console"></pre>
+      </div>
+      <span class="rig-foot-note">No GitHub. Everything runs on this device.</span>
+    </footer>
+  </aside>
+
+  <!-- ── main ── -->
+  <main class="main">
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="environment" role="tab">1. Environment</button>
+      <button class="tab" data-tab="config" role="tab" disabled>2. Config</button>
+      <button class="tab" data-tab="targets" role="tab" disabled>3. Targets</button>
+      <button class="tab" data-tab="review" role="tab" disabled>4. Review</button>
+      <button class="tab" data-tab="console" role="tab" disabled>5. Build</button>
+    </nav>
+    <section class="panel is-active" id="tab-environment" role="tabpanel">
+      <header class="panel-head"><h1>Build Environment</h1></header>
+      <ul class="prereqs" id="environment-requirements"><li>Checking build environment...</li></ul>
+      <label class="dry"><input type="checkbox" id="auto-install" checked>Automatic dependency installation</label>
+      <div class="tray-actions">
+        <button class="btn ghost" id="prepare-environment">Prepare environment</button>
+        <button class="btn primary" id="environment-next" disabled>Next</button>
+      </div>
+      <p id="environment-status" role="status"></p>
+    </section>
+
+    <!-- TARGETS -->
+    <section class="panel" id="tab-targets" role="tabpanel">
+      <header class="panel-head">
+        <h1>What can this machine build?</h1>
+        <p class="lede" id="matrix-lede">Lit cells are ready to build right now. Outlined cells
+          need a toolchain. Hatched cells need a different host OS.</p>
+      </header>
+
+      <div class="legend" aria-hidden="true">
+        <span class="lg lg-ready">◉ ready</span>
+        <span class="lg lg-need">⚠ needs a tool (installable)</span>
+        <span class="lg lg-blocked">▨ wrong host OS</span>
+      </div>
+
+      <div class="board" id="board"><div class="muted">building capability map…</div></div>
+
+      <div class="tray">
+        <div class="tray-info">
+          <span id="sel-count">0</span> selected
+          <span class="tray-hint" id="sel-hint"></span>
+        </div>
+        <div class="tray-actions">
+          <label class="dry">
+            <input type="checkbox" id="dry-run">
+            <span>Dry run (print commands only)</span>
+          </label>
+          <button class="btn ghost" id="btn-plan" disabled>Preview plan</button>
+          <button class="btn primary" id="btn-build" disabled>Review</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="panel" id="tab-config" role="tabpanel">
+      <header class="panel-head">
+        <h1>Baked-in config</h1>
+        <p class="lede">These values are compiled into the client and written to
+          <code>custom_.txt</code>. The password and permissions live in the base64 payload.</p>
+      </header>
+      <label class="ver">RustDesk version
+        <select id="version">
+          <option value="1.5.0">1.5.0 (master)</option>
+          <option value="1.4.9" selected>1.4.9</option>
+        </select>
+      </label>
+      <button class="btn primary" id="config-next">Next</button>
+      <p id="config-validation" role="status"></p>
+
+      <div class="config-grid">
+        <div class="form">
+          <fieldset>
+            <legend>Come si accederà a questo computer?</legend>
+            <label>Profilo dell’installer
+              <select id="access-profile">
+                <option value="custom">Personalizzato — scegli la modalità di accesso</option>
+                <option value="attendedOnly">Windows · Solo presidiato</option>
+                <option value="serverHardened">Windows · Server non presidiato con 2FA</option>
+                <option value="operatorOnly">Windows · Operatore, solo connessioni in uscita</option>
+              </select>
+            </label>
+            <p id="access-guidance"></p>
+            <p id="access-summary" role="status"></p>
+            <label>Identità interna del client (opzionale)
+              <input data-key="clientIdentity" placeholder="Esempio: SpedDesk" spellcheck="false">
+            </label>
+            <p>Su Windows deve coincidere con il nome dell’eseguibile senza .exe: serve per riconoscere installazione e servizio. Il marchio visualizzato può essere diverso.</p>
+            <label>Password accettate
+              <select data-key="verificationMethod">
+                <option value="inherit">Mantieni il comportamento del profilo</option>
+                <option value="use-both-passwords">Monouso e permanente</option>
+                <option value="use-temporary-password">Solo monouso</option>
+                <option value="use-permanent-password">Solo permanente</option>
+              </select>
+            </label>
+            <label>Applicazione della scelta password
+              <select data-key="verificationMethodMode">
+                <option value="default">Predefinita, modificabile dall’utente</option>
+                <option value="override">Applica anche ai profili esistenti e blocca la scelta</option>
+              </select>
+            </label>
+            <label>Password permanente inclusa nell’installer<input data-key="permanentPassword" type="password" autocomplete="new-password" spellcheck="false"></label>
+            <label>Conferma sul computer remoto
+              <select data-key="passApproveMode">
+                <option value="password-click">Password oppure conferma a schermo</option>
+                <option value="password">Solo password (accesso non presidiato)</option>
+                <option value="click">Solo conferma a schermo</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Lingua del programma generato</legend>
+            <label>Lingua del client RustDesk
+              <select data-key="clientLanguage" id="client-language">
+                <option value="inherit">Mantieni profilo / impostazioni avanzate</option>
+                <option value="">Automatica: lingua del dispositivo</option>
+                <option value="it">Italiano</option><option value="en">English</option>
+                <option value="de">Deutsch</option><option value="fr">Français</option>
+                <option value="es">Español</option><option value="pt">Português</option>
+                <option value="ru">Русский</option><option value="zh-cn">简体中文</option>
+                <option value="zh-tw">繁體中文</option><option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+              </select>
+            </label>
+            <label>Comportamento della lingua
+              <select data-key="clientLanguageMode">
+                <option value="default">Predefinita: modificabile dall’utente</option>
+                <option value="override">Imposta e blocca questa lingua</option>
+              </select>
+            </label>
+            <p>Questa scelta riguarda il programma distribuito ai clienti. Una lingua predefinita non sostituisce le preferenze già salvate sul dispositivo. Una scelta esplicita prevale sulla voce lang nelle impostazioni avanzate.</p>
+            <p id="client-language-summary" role="status">Verifica della lingua…</p>
+          </fieldset>
+          <fieldset>
+            <legend>Server</legend>
+            <label>Server address<input data-key="serverIP" placeholder="host.example.com"></label>
+            <label>Public key<input data-key="key" spellcheck="false"></label>
+            <label>API server<input data-key="apiServer" placeholder="https://host.example.com/"></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Identity</legend>
+            <label>App name<input data-key="appname" placeholder="RustDesk = no rename"></label>
+            <label>File name<input data-key="exename" placeholder="RustDesk"></label>
+            <label>Company<input data-key="compname"></label>
+            <label>Slogan<input data-key="slogan" placeholder="blank = Powered by {appname}"></label>
+            <label>Android app id<input data-key="androidappid" placeholder="com.yourbrand.client" spellcheck="false"></label>
+            <p class="theme-live-hint">Installed identity on the phone. Must not be
+              <code>com.carriez.flutter_hbb</code> or this APK cannot sit beside official
+              RustDesk. Blank is filled from app + company name on save/build.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Theme</legend>
+            <label>Appearance
+              <select data-key="theme">
+                <option value="system">System (follow OS)</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+            <label>Apply as
+              <select data-key="themeDorO">
+                <option value="default">Default — user can change it</option>
+                <option value="override">Override — locked in Settings</option>
+              </select>
+            </label>
+
+            <label>Accent</label>
+            <div class="color-picker" data-color="themeColor" data-fallback="#0071FF">
+              <input type="color" value="#0071FF">
+              <input type="range" min="0" max="360" value="212" class="hue-slider">
+              <input type="text" data-key="themeColor" placeholder="#0071FF" spellcheck="false">
+              <span class="color-swatch"></span>
+            </div>
+
+            <label>Light surface (rail, connection card, settings — title bar stays white)</label>
+            <div class="color-picker" data-color="themeSurfaceLight" data-fallback="#EFEFF2">
+              <input type="color" value="#EFEFF2">
+              <input type="range" min="0" max="360" value="240" class="hue-slider">
+              <input type="text" data-key="themeSurfaceLight" placeholder="#EFEFF2" spellcheck="false">
+              <span class="color-swatch"></span>
+            </div>
+
+            <label>Dark surface (rail, connection card, settings — title bar stays dark chrome)</label>
+            <div class="color-picker" data-color="themeSurfaceDark" data-fallback="#18191E">
+              <input type="color" value="#18191E">
+              <input type="range" min="0" max="360" value="230" class="hue-slider">
+              <input type="text" data-key="themeSurfaceDark" placeholder="#18191E" spellcheck="false">
+              <span class="color-swatch"></span>
+            </div>
+
+            <label>ID / “me” color</label>
+            <div class="color-picker" data-color="themeMeColor" data-fallback="#21790B">
+              <input type="color" value="#21790B">
+              <input type="range" min="0" max="360" value="110" class="hue-slider">
+              <input type="text" data-key="themeMeColor" placeholder="#21790B" spellcheck="false">
+              <span class="color-swatch"></span>
+            </div>
+
+            <div class="theme-live">
+              <div class="theme-live-bar">
+                <span>Client preview</span>
+                <button type="button" class="mini" id="tp-light">light</button>
+                <button type="button" class="mini" id="tp-dark">dark</button>
+              </div>
+              <div class="theme-live-window" id="theme-live" data-mode="dark">
+                <div class="tp-title">
+                  <span class="tp-dot"></span>
+                  <span class="tp-app" id="tp-app">App</span>
+                </div>
+                <div class="tp-body">
+                  <div class="tp-card">
+                    <div class="tp-id" id="tp-id">1 234 567</div>
+                    <div class="tp-sub">ready to connect</div>
+                    <button type="button" class="tp-btn" id="tp-btn">Connect</button>
+                  </div>
+                </div>
+              </div>
+              <p class="theme-live-hint">Accent, surfaces and ID color are compiled in.
+                Appearance is written to <code>custom_.txt</code> (default or locked).</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Links</legend>
+            <label>Custom URL for links (replaces https://rustdesk.com)<input data-key="urlLink" placeholder="https://rustdesk.com"></label>
+            <label>Custom URL for downloading updates (replaces https://rustdesk.com/download)<input data-key="downloadLink" placeholder="https://rustdesk.com/download"></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Branding</legend>
+            <div class="upload-row">
+              <div class="upload-item">
+                <label class="upload-label">App icon (JPG or PNG, 1024×1024 recommended)</label>
+                <input type="file" id="icon-file" accept="image/png,image/jpeg,image/svg+xml">
+                <div class="upload-preview" id="icon-preview"></div>
+                <button class="mini" id="icon-clear" hidden>remove</button>
+              </div>
+              <div class="upload-item">
+                <label class="upload-label">App logo (JPG or PNG or SVG, shown in About)</label>
+                <input type="file" id="logo-file" accept="image/png,image/jpeg,image/svg+xml">
+                <div class="upload-preview" id="logo-preview"></div>
+                <button class="mini" id="logo-clear" hidden>remove</button>
+              </div>
+            </div>
+            <input type="hidden" data-key="iconFile" id="icon-file-path">
+            <input type="hidden" data-key="logoFile" id="logo-file-path">
+          </fieldset>
+
+
+
+          <fieldset>
+            <legend>Permissions</legend>
+            <div class="toggles" id="perm-toggles"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Tweaks</legend>
+            <label>Connection direction
+              <select data-key="direction">
+                <option value="both">Both — this PC can be controlled and can connect out</option>
+                <option value="incoming">Incoming only — this PC can be controlled, cannot connect out</option>
+                <option value="outgoing">Outgoing only — this PC can connect out, cannot be controlled</option>
+              </select>
+            </label>
+            <label>In-app installer
+              <select data-key="installation">
+                <option value="installationY">Allowed — user can install from inside the client</option>
+                <option value="installationN">Disabled — hide installation (writes disable-installation)</option>
+              </select>
+            </label>
+            <label>Settings page
+              <select data-key="settings">
+                <option value="settingsY">Allowed — user can open Settings</option>
+                <option value="settingsN">Disabled — lock Settings (writes disable-settings)</option>
+              </select>
+            </label>
+            <p class="theme-live-hint">Both land in <code>custom_.txt</code> at build time. Disabling Settings also hides the gear on desktop; disabling the installer removes the in-app install flow (the <code>.msi</code> / <code>.deb</code> you built still works).</p>
+            <div class="toggles" id="flag-toggles"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Advanced keys</legend>
+            <p class="theme-live-hint">
+              Official RustDesk <code>key=value</code> lines.
+              <strong>Default</strong> = first-run, the user can still change it if Settings stay allowed.
+              <strong>Override</strong> = locked.
+              Search or click a key to insert a ready line.
+              Keys already set above are tagged so you don’t have to retype them.
+              <a href="https://rustdesk.com/docs/en/self-host/client-configuration/advanced-settings/" target="_blank" rel="noopener">Full docs</a>
+            </p>
+            <div class="adv-toolbar">
+              <input type="search" id="adv-search" placeholder="Search keys — tray, password, whitelist…" spellcheck="false" autocomplete="off">
+              <div class="adv-filters" role="group" aria-label="Filter keys">
+                <button type="button" class="mini is-on" data-adv-filter="all">All</button>
+                <button type="button" class="mini" data-adv-filter="useful">Suggested</button>
+                <button type="button" class="mini" data-adv-filter="owned">On this tab</button>
+              </div>
+            </div>
+            <p class="theme-live-hint" id="adv-target-hint">Click Default or Override on a row. Last box used: Default.</p>
+            <div class="adv-wrap">
+              <div class="adv-catalog" id="adv-list" role="list"></div>
+              <div class="adv-boxes">
+                <label>Default settings
+                  <textarea data-key="defaultManual" id="default-manual" rows="10" spellcheck="false" placeholder="enable-privacy-mode=N&#10;auto-disconnect-timeout=10"></textarea>
+                </label>
+                <label>Override settings (locked)
+                  <textarea data-key="overrideManual" id="override-manual" rows="10" spellcheck="false" placeholder="hide-stop-service=Y&#10;disable-change-permanent-password=Y"></textarea>
+                </label>
+              </div>
+            </div>
+            <p class="theme-live-hint" id="adv-note"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Distribution signing</legend>
+            <p class="theme-live-hint">Optional. Leave empty to keep local/debug signing (this machine only).
+              Certificates are stored under <code>workspace/signing/</code> and are <strong>not</strong> compiled into the client.
+              Linux packages have no Authenticode step.</p>
+
+            <div class="sign-plat" data-os="windows">
+              <h3 class="sign-plat-title">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6.4v6.4H1V1zm7.6 0H15v6.4H8.6V1zM1 8.6h6.4V15H1V8.6zm7.6 0H15V15H8.6V8.6z"/></svg>
+                Windows
+              </h3>
+              <label>Authenticode certificate (.pfx / .p12)
+                <input type="file" id="winpfx-file" accept=".pfx,.p12">
+              </label>
+              <div class="upload-preview" id="winpfx-preview"></div>
+              <div class="sign-actions">
+                <button type="button" class="mini" id="winpfx-selfsigned" title="Create a local code-signing PFX named after the app">Create self-signed PFX</button>
+                <button type="button" class="mini" id="winpfx-clear" hidden>remove</button>
+              </div>
+              <p class="theme-live-hint" id="winpfx-selfsigned-note">Creates a <code>.pfx</code> named after the app (e.g. <code>SIGNING.pfx</code>) in <code>workspace/signing/</code>. Trusted on this Windows user only — other PCs still see an unknown publisher.</p>
+              <input type="hidden" data-key="signWinPfx" id="winpfx-file-path">
+              <label>PFX password<input data-key="signWinPassword" type="password" autocomplete="off"></label>
+              <label>Timestamp server<input data-key="signWinTimestamp" placeholder="http://timestamp.digicert.com"></label>
+            </div>
+
+            <div class="sign-plat" data-os="android">
+              <h3 class="sign-plat-title">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.1 1.2 4.4.2a.4.4 0 0 1 .7-.4l.8 1.1A5.2 5.2 0 0 1 8  .7c.8 0 1.5.1 2.1.4l.8-1.1a.4.4 0 0 1 .7.4l-.7 1A4.6 4.6 0 0 1 12.6 5H3.4a4.6 4.6 0 0 1 1.7-3.8zM5.2 3.1a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2zm5.6 0a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2zM2.2 6h11.6c.4 0 .7.3.7.7v6.6a1.5 1.5 0 0 1-1.5 1.5H3a1.5 1.5 0 0 1-1.5-1.5V6.7c0-.4.3-.7.7-.7zM1 7.4a.7.7 0 0 1 .7.7v4.2a.7.7 0 1 1-1.4 0V8.1c0-.4.3-.7.7-.7zm14 0c.4 0 .7.3.7.7v4.2a.7.7 0 1 1-1.4 0V8.1c0-.4.3-.7.7-.7z"/></svg>
+                Android
+              </h3>
+              <label>Upload keystore (.jks / .keystore / .p12)
+                <input type="file" id="androidks-file" accept=".jks,.keystore,.p12">
+              </label>
+              <div class="upload-preview" id="androidks-preview"></div>
+              <div class="sign-actions">
+                <button type="button" class="mini" id="androidks-create" title="Create a local upload keystore named after the app">Create keystore</button>
+                <button type="button" class="mini" id="androidks-clear" hidden>remove</button>
+              </div>
+              <p class="theme-live-hint" id="androidks-create-note">Creates a free <code>.jks</code> named after the app (e.g. <code>SIGNING.jks</code>) in <code>workspace/signing/</code>. Back it up — losing it means you cannot update already-installed APKs. Play Store still needs a Play Console account.</p>
+              <input type="hidden" data-key="signAndroidKeystore" id="androidks-file-path">
+              <label>Key alias<input data-key="signAndroidAlias" placeholder="upload" spellcheck="false"></label>
+              <label>Keystore password<input data-key="signAndroidStorePassword" type="password" autocomplete="off"></label>
+              <label>Key password (blank = keystore password)<input data-key="signAndroidKeyPassword" type="password" autocomplete="off"></label>
+            </div>
+
+            <div class="sign-plat" data-os="macos">
+              <h3 class="sign-plat-title">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.2 8.5c0-1.7 1.4-2.5 1.5-2.6-.8-1.2-2.1-1.3-2.5-1.4-1.1-.1-2.1.6-2.6.6-.6 0-1.4-.6-2.4-.6-1.2 0-2.3.7-3 1.8-1.2 2.2-.3 5.4.9 7.2.6.9 1.3 1.8 2.1 1.8.8 0 1.2-.6 2.2-.6s1.3.6 2.2.6c.9 0 1.5-.9 2-.1.8.5 1.1.8 1.9-.2-1.6-.7-1.9-3.2-1.3-4.6zm-1.6-4.7c.4-.5.7-1.3.6-2-1.4.1-2.5 1-2.9 1.8-.4.5-.7 1.3-.6 2 1.5 0 2.4-.8 2.9-1.8z"/></svg>
+                macOS
+              </h3>
+              <label>Signing identity (Developer ID wins if set)<input data-key="signMacIdentity" placeholder="Developer ID Application: Your Name (TEAMID)" spellcheck="false"></label>
+              <label>Self-signed certificate (.p12)
+                <input type="file" id="macp12-file" accept=".p12,.pfx">
+              </label>
+              <div class="upload-preview" id="macp12-preview"></div>
+              <div class="sign-actions">
+                <button type="button" class="mini" id="macp12-selfsigned" title="Create a local code-signing p12 named after the app">Create self-signed p12</button>
+                <button type="button" class="mini" id="macp12-clear" hidden>remove</button>
+              </div>
+              <p class="theme-live-hint" id="macp12-selfsigned-note">Creates a <code>.p12</code> named after the app in <code>workspace/signing/</code>. Used only on a Mac build. If this is empty, DVForge keeps <strong>ad-hoc</strong> signing so the app still launches on this Mac. Self-signed does not pass Gatekeeper on other Macs. A <em>Developer ID</em> in the identity field always wins.</p>
+              <input type="hidden" data-key="signMacP12" id="macp12-file-path">
+              <label>P12 password<input data-key="signMacP12Password" type="password" autocomplete="off"></label>
+              <label>Notary API key (.p8 or json)
+                <input type="file" id="macnotary-file" accept=".p8,.json">
+              </label>
+              <div class="upload-preview" id="macnotary-preview"></div>
+              <div class="sign-actions">
+                <button type="button" class="mini" id="macnotary-clear" hidden>remove</button>
+              </div>
+              <input type="hidden" data-key="signMacNotaryKey" id="macnotary-file-path">
+              <label>Notary key id<input data-key="signMacNotaryKeyId" placeholder="ABC123XYZ" spellcheck="false"></label>
+              <label>Notary issuer UUID<input data-key="signMacNotaryIssuer" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false"></label>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="btn primary" id="btn-save-config">Save config</button>
+            <span class="save-note" id="save-note"></span>
+          </div>
+        </div>
+
+        <aside class="preview">
+          <h3>custom_.txt preview</h3>
+          <p class="preview-note">Written next to the binary as <strong>base64</strong> — never raw JSON.
+            Decoded for readability here.</p>
+          <pre id="custom-preview" class="code">—</pre>
+          <h3>Compiled-in values</h3>
+          <pre id="env-preview" class="code">—</pre>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-review" role="tabpanel">
+      <header class="panel-head"><h1>Review Build</h1></header>
+      <div id="review-summary"></div>
+      <button class="btn ghost" id="review-back">Back</button>
+      <button class="btn primary" id="review-start" disabled>Start build</button>
+    </section>
+    <!-- CONSOLE -->
+    <section class="panel" id="tab-console" role="tabpanel">
+      <header class="panel-head">
+        <h1>Build</h1>
+        <p class="lede">Runs the same steps as the GitHub Actions workflow, on this machine.</p>
+      </header>
+
+      <div class="config-banner" id="config-banner" hidden></div>
+
+      <div class="build-bar">
+        <span id="current-stage">In attesa</span>
+        <span id="current-target"></span>
+        <span class="build-status" id="build-status" role="status">In attesa</span>
+        <span class="build-timer" id="build-timer"></span>
+        <button class="btn ghost" id="btn-copy-log" title="Copy the entire build log to the clipboard">Copy log</button>
+        <button class="btn ghost" id="btn-copy-errors" title="Copy only the error lines to the clipboard">Copy errors</button>
+        <button class="btn ghost" id="btn-open-folder" title="Open the build output folder in your file manager">Open folder</button>
+        <button class="btn danger" id="btn-cancel" disabled>Cancel</button>
+      </div>
+
+      <div class="progress-stack">
+        <div class="progress-row"><strong>Fase corrente</strong><span id="step-percent">—</span><progress id="step-progress" max="100" aria-label="Current step"></progress><span id="step-elapsed">Elapsed 00:00</span><span id="step-eta">ETA —</span></div>
+        <div class="progress-row"><strong>Avanzamento complessivo</strong><span id="session-percent">0%</span><progress id="session-progress" max="100" value="0" aria-label="Build session"></progress><span id="session-elapsed">Elapsed 00:00</span><span id="session-eta">ETA —</span><small id="session-phases"></small></div>
+      </div>
+      <div class="log-controls"><label><input type="checkbox" id="show-log"> Mostra log tecnico</label><span id="log-counts">0 errori / 0 avvisi</span></div>
+      <div id="log-view" hidden><label class="log-filter">Filter <select id="log-filter"><option value="all">All output</option><option value="error">Errors</option><option value="warning">Warnings</option><option value="diagnostics">Errors and warnings</option><option value="normal">Hide errors and warnings</option></select></label><p>Mostrate le ultime 2.000 righe del filtro selezionato. La copia del log include lo storico completo della sessione.</p><pre class="console" id="console"></pre></div>
+
+      <div class="artifacts" id="artifacts"></div>
+    </section>
+  </main>
+</div>
+
+<script src="advanced-keys.js"></script>
+<script src="app.js"></script>
+<script src="wizard.js"></script>
+<script src="build-view.js"></script>
+</body>
+</html>

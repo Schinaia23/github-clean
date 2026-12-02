@@ -1,0 +1,72 @@
+# === Build outputs (huge, machine-specific) ===
+workspace/
+.toolchains/
+/backups/
+
+# === Devin agent skills (local only) ===
+.devin/
+
+# === Python ===
+__pycache__/
+builder/__pycache__/
+*.pyc
+*.pyo
+
+# === Build artifacts (shouldn't be committed) ===
+*.exe
+*.msi
+*.dmg
+*.deb
+*.rpm
+*.AppImage
+*.apk
+*.zip
+*.tar.gz
+*.tgz
+*.pfx
+*.p12
+*.jks
+*.keystore
+id_ed25519
+
+# === Logs & screenshots ===
+*.log
+*.jpg
+error*.txt
+buildingMSI.txt
+nugetmsi.txt
+
+# === OS / editor cruft ===
+.DS_Store
+.vscode/
+.idea/
+*.bak
+*.cache
+.env
+farm/ratings.json
+
+# === Keep these tracked (don't ignore) ===
+!clean.sh
+!clean.bat
+!run.sh
+!run.bat
+!README.md
+!precheck.bat
+!precheck.sh
+
+# Local deployment profiles and internal operational notes
+/configs/*.json
+!/configs/*.example.json
+/HANDOFF.md
+/docs/HANDOFF-*.md
+/docs/ATTENDED-REV6-IT.md
+/docs/ESET-WHITELISTING-BOZZA.md
+/docs/EXE-REV4-IT.md
+/docs/LEGGIMI-OPERATORE*.md
+/docs/MSI-REV4-IT.md
+/docs/SERVER-REV7-IT.md
+/docs/UNATTENDED-REV5-IT.md
+
+._Windows reuse is in and verified on.txt
+Windows reuse is in and verified on.txt
+builder/__orchestrator.py

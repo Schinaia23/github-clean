@@ -1,0 +1,41 @@
+name: Build customized macOS PKG
+on:
+  workflow_dispatch:
+    inputs:
+      architecture:
+        description: Mac destination
+        type: choice
+        options: [apple-silicon, intel]
+        default: apple-silicon
+permissions:
+  contents: read
+jobs:
+  package:
+    # Customized client artifacts must not be published by a public workflow.
+    if: github.event.repository.private
+    runs-on: ${{ inputs.architecture == 'intel' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 180
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Load private build configuration
+        env:
+          DVFORGE_CONFIG_JSON: ${{ secrets.DVFORGE_MACOS_CONFIG_JSON }}
+        run: python3 scripts/build_macos_pkg.py --prepare
+      - name: Prepare macOS toolchains
+        run: bash Setup-DVForge-macOS.sh --in-place --skip-optional
+      - name: Compile and package
+        env:
+          DVFORGE_MAC_ARCH: ${{ inputs.architecture }}
+        run: python3 -u scripts/build_macos_pkg.py
+      - name: Downloadable installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpedDesk-macOS-${{ inputs.architecture }}
+          path: workspace/output/macos/**/*.pkg
+          if-no-files-found: error
+          retention-days: 7
